@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1324">
+  <title>Secure Shell | Business Chat</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+  <script src="/static/features.js" defer></script>
+</head>
+<body>
+  <main id="authScreen" class="auth-layout">
+    <section class="brand-panel">
+      <div class="brand-lockup"><span class="brand-mark">S</span><span>SECURE<span class="brand-light">SHELL</span></span></div>
+      <div class="brand-copy">
+        <span class="eyebrow">PRIVATE WORKSPACE MESSAGING</span>
+        <h1>Work conversations.<br><em>Only for the people<br>who belong.</em></h1>
+        <p>Private, organization-only messaging with client-side end-to-end encryption.</p>
+      </div>
+      <div class="security-note"><span class="pulse-dot"></span><span>Message content is encrypted on your device before it reaches the server.</span></div>
+      <div class="brand-footer">SECURE BY DESIGN <span>•</span> ORGANIZATION CONTROLLED</div>
+    </section>
+    <section class="auth-panel">
+      <div class="mobile-brand brand-lockup"><span class="brand-mark">S</span><span>SECURE<span class="brand-light">SHELL</span></span></div>
+      <div class="auth-card">
+        <span class="eyebrow" id="authEyebrow">MEMBER ACCESS</span>
+        <h2 id="authTitle">Welcome back</h2>
+        <p class="muted" id="authDescription">Sign in to your company workspace.</p>
+        <div class="auth-tabs" id="authTabs"><button class="tab active" id="loginTab" type="button">Sign in</button><button class="tab" id="registerTab" type="button">Join with invite</button></div>
+        <form id="loginForm" class="form-stack">
+          <label>Work email<input type="email" id="loginEmail" autocomplete="username" required maxlength="254" placeholder="you@company.com"></label>
+          <label>Password<input type="password" id="loginPassword" autocomplete="current-password" required maxlength="1024" placeholder="Your password"></label>
+          <button class="text-link forgot-link" id="forgotPasswordBtn" type="button">Forgot password?</button>
+          <button class="primary-btn" type="submit">Sign in securely <span aria-hidden="true">↗</span></button>
+        </form>
+        <form id="passwordResetRequestForm" class="form-stack hidden">
+          <label>Work email<input type="email" id="resetEmail" autocomplete="email" required maxlength="254" placeholder="you@company.com"></label>
+          <button class="primary-btn" type="submit">Send reset code <span aria-hidden="true">↗</span></button>
+          <button class="text-link" id="backToLoginFromRequest" type="button">Back to sign in</button>
+        </form>
+        <form id="passwordResetConfirmForm" class="form-stack hidden">
+          <label>Work email<input type="email" id="confirmResetEmail" autocomplete="email" required maxlength="254" placeholder="you@company.com"></label>
+          <label>One-time reset code<input type="text" id="resetCode" autocomplete="one-time-code" required minlength="20" maxlength="128" placeholder="Paste the code from email or server terminal"></label>
+          <label>New password<input type="password" id="newResetPassword" autocomplete="new-password" required minlength="12" maxlength="1024" placeholder="At least 12 characters"></label>
+          <label>Confirm new password<input type="password" id="confirmResetPassword" autocomplete="new-password" required minlength="12" maxlength="1024" placeholder="Enter the new password again"></label>
+          <p class="reset-key-note">This changes your sign-in password only. It does not restore a private encryption key missing from this browser or another device.</p>
+          <button class="primary-btn" type="submit">Reset password <span aria-hidden="true">↗</span></button>
+          <button class="text-link" id="backToLoginFromConfirm" type="button">Back to sign in</button>
+        </form>
+        <form id="registerForm" class="form-stack hidden">
+          <label>Invitation code<input type="text" id="inviteToken" autocomplete="off" required minlength="32" maxlength="128" placeholder="Paste the code from your admin"></label>
+          <label>Work email<input type="email" id="registerEmail" autocomplete="email" required maxlength="254" placeholder="you@company.com"></label>
+          <label>Create password<input type="password" id="registerPassword" autocomplete="new-password" required minlength="12" maxlength="1024" placeholder="At least 12 characters"></label>
+          <button class="primary-btn" type="submit">Create account <span aria-hidden="true">↗</span></button>
+        </form>
+        <div id="authMessage" class="notice hidden" role="status"></div>
+        <div class="auth-footnote"><span class="tiny-lock">▣</span> Invite-only access. This workspace is not a public messaging service.</div>
+      </div>
+      <div class="auth-disclaimer">Academic prototype. Security has not been independently audited.</div>
+    </section>
+  </main>
+
+  <main id="lostKeyScreen" class="lost-key-screen hidden">
+    <div class="lost-key-card"><span class="danger-symbol">!</span><span class="eyebrow">ENCRYPTION KEY NOT FOUND</span><h2>This browser cannot unlock your messages.</h2><p>Your private encryption key is stored locally in the browser profile where your account was first initialized. Secure recovery is not implemented in this prototype.</p><p><strong>Do not reset or replace the key.</strong> Use the original browser profile on the original device, then contact your administrator if you still cannot recover access.</p><button class="secondary-btn" id="lostKeyLogout" type="button">Sign out</button></div>
+  </main>
+
+  <main id="chatApp" class="app-shell hidden">
+    <aside class="sidebar" id="appSidebar" aria-label="Workspace navigation">
+      <div class="sidebar-top"><div class="brand-lockup small"><span class="brand-mark">S</span><span>SECURE<span class="brand-light">SHELL</span></span></div><span class="workspace-tag">PRIVATE WORKSPACE</span></div>
+      <div class="org-box"><span class="org-avatar" id="orgInitial">W</span><div class="org-info"><span class="org-label">YOUR ORGANIZATION</span><strong id="orgName">Workspace</strong></div><span class="chevron">⌄</span></div>
+      <div class="sidebar-heading"><span>TEAM MESSAGES</span><span id="teamCount" class="count-badge">0</span></div>
+      <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="memberSearch" type="search" placeholder="Find a teammate" aria-label="Find a teammate"></div>
+      <div class="member-list" id="memberList"></div>
+      <div class="sidebar-bottom">
+        <div class="current-user"><span class="user-avatar" id="myAvatar">U</span><div class="current-user-info"><strong id="myEmail">user@company.com</strong><span id="myRole">Member</span></div><button class="icon-button" id="logoutBtn" type="button" title="Sign out" aria-label="Sign out"><span aria-hidden="true">⇥</span><span class="logout-label">Sign out</span></button></div>
+        <div class="security-mini"><span class="tiny-lock">▣</span><div><strong>End-to-end encrypted</strong><span>Messages stay private to participants</span></div></div>
+      </div>
+    </aside>
+    <button class="sidebar-scrim hidden" id="sidebarScrim" type="button" aria-label="Close navigation"></button>
+    <section class="main-panel">
+      <header class="topbar"><div class="topbar-heading"><button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Open navigation" aria-controls="appSidebar" aria-expanded="false">☰</button><div><span class="eyebrow">SECURE CONVERSATIONS</span><h2>Messages <span class="encrypted-chip">♧ E2E ENCRYPTED</span></h2></div></div><div class="topbar-actions"><span class="connection-status"><i></i> Connected</span><button class="secondary-btn compact" id="meetingBtn" type="button">＋ New meeting</button><button class="secondary-btn compact hidden" id="inviteBtn" type="button">＋ Invite teammate</button></div></header>
+      <section class="conversation-empty" id="conversationEmpty"><div class="empty-illustration"><div class="empty-shield">S</div><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span></div><span class="eyebrow">YOUR PRIVATE CHANNEL</span><h2>Choose a teammate to start a conversation.</h2><p>Messages are encrypted on your device using AES-GCM. Only the conversation participants hold the private keys needed to read them.</p><div class="empty-features"><span><i>✓</i> Invite-only workspace</span><span><i>✓</i> Organization-scoped accounts</span><span><i>✓</i> No plaintext message storage</span></div></section>
+      <section class="conversation hidden" id="conversation">
+        <header class="conversation-header"><span class="contact-avatar" id="contactAvatar">T</span><div class="contact-meta"><h3 id="contactName">Teammate</h3><span><i class="verified-dot"></i> Company member <span class="divider-dot">·</span> <span id="keyState">Encryption ready</span></span></div><div class="conversation-actions"><button id="voiceCallBtn" class="secondary-btn compact" type="button" title="Start voice call">☎ Voice</button><button id="videoCallBtn" class="secondary-btn compact" type="button" title="Start video call">▣ Video</button><button id="fingerprintBtn" class="secondary-btn compact" type="button">Key fingerprint</button></div></header>
+        <div class="security-banner"><span class="banner-lock">▣</span><span><strong>End-to-end encrypted.</strong> The server stores ciphertext and cannot directly read message text. Verify the teammate's fingerprint out-of-band for stronger identity assurance.</span></div>
+        <div id="messageList" class="message-list" aria-live="polite"></div>
+        <form id="messageForm" class="composer"><div class="composer-box"><textarea id="messageInput" rows="1" maxlength="4000" placeholder="Write a private message…" aria-label="Message" required></textarea><div class="composer-bottom"><span><span class="tiny-lock">▣</span> Encrypted before sending <span id="charCount">0 / 4000</span></span><button class="send-btn" id="sendBtn" type="submit" aria-label="Send message">↑</button></div></div><div class="composer-hint">Avoid sharing passwords or access tokens. This prototype has not undergone a security audit.</div></form>
+      </section>
+    </section>
+  </main>
+
+  <div id="modalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card"><button class="modal-close" id="modalClose" type="button" aria-label="Close">×</button><span class="eyebrow" id="modalEyebrow">WORKSPACE ADMIN</span><h2 id="modalTitle">Invite a teammate</h2><p class="muted" id="modalDescription">Create a one-time invitation for an employee.</p>
+      <div id="inviteModalBody"><label class="modal-label">Invitation validity<select id="inviteValidity"><option value="24">24 hours</option><option value="72" selected>3 days</option><option value="168">7 days</option></select></label><button class="primary-btn full-width" id="createInviteBtn" type="button">Generate invite code</button><div id="inviteResult" class="invite-result hidden"><label>One-time invitation code</label><textarea id="inviteCodeOutput" rows="3" readonly></textarea><button id="copyInviteBtn" class="secondary-btn full-width" type="button">Copy code</button><small>Share this code through a separate trusted channel. It can only be used once.</small></div></div>
+      <div id="fingerprintModalBody" class="hidden"><p class="muted">Compare this fingerprint with your teammate through a separate trusted channel, such as an in-person check or a verified voice call.</p><div id="fingerprintEmail" class="fingerprint-email"></div><div id="fingerprintValue" class="fingerprint-value"></div><button id="copyFingerprintBtn" class="secondary-btn full-width" type="button">Copy fingerprint</button></div>
+      <div id="modalMessage" class="notice hidden" role="status"></div>
+    </div>
+  </div>
+  <div id="meetingOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="meetingTitle">
+    <div class="modal-card meeting-card">
+      <button class="modal-close" id="meetingClose" type="button" aria-label="Close">×</button>
+      <span class="eyebrow">SECURE SHELL MEETINGS</span>
+      <h2 id="meetingTitle">Start a private meeting</h2>
+      <p class="muted">Invite up to three teammates. Calls use peer-to-peer WebRTC in this prototype.</p>
+      <label class="modal-label">Meeting name<input id="meetingName" type="text" maxlength="120" value="Team meeting" placeholder="Project sync"></label>
+      <div class="meeting-member-heading">Select participants (maximum 3 others)</div>
+      <div id="meetingParticipants" class="meeting-participants"></div>
+      <div id="meetingMessage" class="notice hidden" role="status"></div>
+      <button class="primary-btn full-width" id="startMeetingBtn" type="button">Start video meeting</button>
+    </div>
+  </div>
+
+  <div id="incomingCallOverlay" class="modal-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="incomingCallTitle">
+    <div class="modal-card incoming-card">
+      <span class="eyebrow">INCOMING SECURE SHELL CALL</span>
+      <div class="incoming-avatar" id="incomingAvatar">S</div>
+      <h2 id="incomingCallTitle">Incoming call</h2>
+      <p class="muted" id="incomingCallMeta">A teammate is calling you.</p>
+      <div class="incoming-actions"><button class="secondary-btn" id="declineCallBtn" type="button">Decline</button><button class="primary-btn" id="acceptCallBtn" type="button">Accept</button></div>
+    </div>
+  </div>
+
+  <div id="callOverlay" class="call-overlay hidden" role="dialog" aria-modal="true" aria-label="Secure Shell call">
+    <header class="call-header"><div><span class="eyebrow">SECURE SHELL LIVE</span><h2 id="callTitle">Private call</h2><p id="callStatus" class="call-status">Connecting…</p></div><span id="callTimer" class="call-timer">00:00</span></header>
+    <div id="callVideoGrid" class="call-video-grid"></div>
+    <div class="call-controls">
+      <button id="muteCallBtn" class="call-control" type="button"><span>🎙</span><small>Mute</small></button>
+      <button id="cameraCallBtn" class="call-control" type="button"><span>📷</span><small>Camera on</small></button>
+      <button id="shareScreenBtn" class="call-control" type="button"><span>▣</span><small>Share screen</small></button>
+      <button id="endCallBtn" class="call-control danger" type="button"><span>☎</span><small>End call</small></button>
+    </div>
+    <p class="call-disclaimer">Prototype calling: peer-to-peer WebRTC with DTLS-SRTP media transport. A TURN service may be required on restrictive networks. Not independently audited.</p>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+</body>
+</html>
